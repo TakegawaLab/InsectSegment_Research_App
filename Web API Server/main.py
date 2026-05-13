@@ -14,6 +14,7 @@ from typing import Dict, Tuple, List, Union
 import numpy as np
 from PIL import Image
 from datetime import datetime
+import os
 # ★重要: 線引きロジック用のライブラリ
 from scipy.ndimage import label, find_objects, binary_dilation
 
@@ -32,11 +33,11 @@ from segment_anything import sam_model_registry, SamPredictor
 # === 1. アプリとモデルのグローバル初期化 ===
 app = FastAPI()
 
-origins = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://10.124.66.6:3000"
-]
+# ★CORS設定: 環境変数 ALLOWED_ORIGINS から読み込む（カンマ区切り）
+# 例: ALLOWED_ORIGINS=https://your-app.vercel.app,https://custom-domain.com
+# 未設定の場合はlocalhostのみ許可（開発時）
+_raw_origins = os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+origins = [o.strip() for o in _raw_origins.split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
